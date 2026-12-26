@@ -13,7 +13,8 @@ import json
 import re
 import shutil
 import urllib.parse
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -139,7 +140,7 @@ def build_site(site_dir: Path, preview: bool) -> dict:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    today = date.today().isoformat()
+    today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
     articles = []
     for path in sorted((site_dir / "articles").glob("*.md")):
         meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
