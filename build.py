@@ -12,6 +12,7 @@ import html
 import json
 import re
 import shutil
+import urllib.parse
 from datetime import date
 from pathlib import Path
 
@@ -157,10 +158,19 @@ def build_site(site_dir: Path, preview: bool) -> dict:
             f'<h2><a href="/{html.escape(a["slug"])}/">{html.escape(a["title"])}</a></h2>'
             f'<p>{html.escape(a.get("description", ""))}</p></article>'
         )
+        affiliate_box = ""
+        config_path = ROOT / "automation" / "affiliation.json"
+        if config_path.exists() and a.get("product_query"):
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            tag = config.get("amazon_partner_tag", "").strip()
+            if tag:
+                query = urllib.parse.quote_plus(a["product_query"])
+                url = f"https://www.amazon.fr/s?k={query}&tag={urllib.parse.quote(tag)}"
+                affiliate_box = f'<div class="card"><h2>Voir les options</h2><p><a href="{url}" rel="nofollow sponsored noopener">Comparer les produits liés à ce guide</a></p><p class="muted">Lien affilié : le site peut recevoir une commission, sans coût supplémentaire pour vous.</p></div>'
         body = (
             f'<p class="disclosure">{html.escape(site["disclosure"])}</p>'
             f'<h1>{html.escape(a["title"])}</h1><p class="muted">{html.escape(a.get("description", ""))}</p>'
-            + markdown_to_html(a["body"])
+            + markdown_to_html(a["body"]) + affiliate_box
         )
         write_page(out, f'{a["slug"]}/index.html', page(site, a["title"], a.get("description", ""), body))
 

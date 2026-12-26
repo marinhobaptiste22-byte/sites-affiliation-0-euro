@@ -72,6 +72,7 @@ date: {today.isoformat()}
 status: pret
 source: quotidien
 category: Guides
+product_query: {topic}
 ---
 
 ## Réponse rapide
