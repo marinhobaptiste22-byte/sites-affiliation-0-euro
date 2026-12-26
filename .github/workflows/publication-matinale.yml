@@ -1,41 +1,55 @@
-# Secrets GitHub nécessaires, jamais dans le code :
+# Workflow a copier dans .github/workflows/publication-matinale.yml
+# Secrets GitHub necessaires, jamais dans le code :
 # - CLOUDFLARE_API_TOKEN
 # - CLOUDFLARE_ACCOUNT_ID
-name: Publication matinale sites affiliation
+name: Article quotidien et publication
 
 on:
   schedule:
-    - cron: "15 5 * * 1-5"
+    - cron: "15 5 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publication-quotidienne
+  cancel-in-progress: false
 
 jobs:
   publier:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - site: coach
-            project: coach-pratique
-          - site: physique-chimie
-            project: physique-chimie-claire
-          - site: maison-bricolage
-            project: maison-autonome
-          - site: tech-ia
-            project: tech-ia-utile
-          - site: animaux
-            project: animaux-pratique
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Contrôle qualité automatique
+      - name: Generer exactement 1 article
+        run: python3 automation/generate_daily.py
+      - name: Controle qualite automatique
         run: python3 automation/quality_check.py
-      - name: Générer les sites
+      - name: Commit et push de l'article du jour
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sites suivi-metrics.csv
+          if git diff --cached --quiet; then
+            echo "Aucun nouvel article a committer."
+          else
+            git commit -m "Article quotidien automatique"
+            git push
+          fi
+      - name: Generer les 5 sites
         run: python3 build.py
-      - name: Déployer sur Cloudflare Pages
+      - name: Deployer les 5 sites sur Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@latest pages deploy "dist/${{ matrix.site }}" --project-name "${{ matrix.project }}" --branch main
+        run: |
+          npx --yes wrangler@latest pages deploy dist/coach --project-name coach-pratique --branch main
+          npx --yes wrangler@latest pages deploy dist/physique-chimie --project-name physique-chimie-claire --branch main
+          npx --yes wrangler@latest pages deploy dist/maison-bricolage --project-name maison-autonome --branch main
+          npx --yes wrangler@latest pages deploy dist/tech-ia --project-name tech-ia-utile --branch main
+          npx --yes wrangler@latest pages deploy dist/animaux --project-name animaux-pratique --branch main
