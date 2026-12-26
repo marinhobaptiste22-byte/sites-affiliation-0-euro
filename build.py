@@ -144,7 +144,7 @@ def build_site(site_dir: Path, preview: bool) -> dict:
         meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
         status = meta.get("status", "brouillon")
         publish_date = meta.get("date", "9999-12-31")
-        if not preview and (status != "pret" or publish_date > today):
+        if not preview and (status != "pret" or meta.get("source") != "quotidien" or publish_date > today):
             continue
         meta["body"] = body
         articles.append(meta)

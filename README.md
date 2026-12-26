@@ -16,7 +16,7 @@ Les sorties sont générées dans `dist/`, un dossier par site. Le mode preview 
 python3 build.py
 ```
 
-Seuls les articles avec `status: pret` et une date arrivée sont inclus. Les 50 premiers articles sont déjà générés et programmés.
+Seuls les articles avec `status: pret` et une date arrivée sont inclus. Un article est généré chaque jour en rotation sur les 5 sites. Les anciens articles de départ ne sont pas publiés.
 
 ## Ajouter un article
 
