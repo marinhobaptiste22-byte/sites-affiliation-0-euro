@@ -71,7 +71,17 @@ CONTEXT = {
 }
 
 def article(site: str, topic: str, angle: str, audience: str, today: date, slug: str) -> str:
-    title = f"{topic.capitalize()} : {angle} pour {audience}"
+    titres = [
+        f"{topic.capitalize()} : l'erreur que presque tout le monde fait avant d'acheter",
+        f"Ne choisissez pas {topic} avant d'avoir lu ceci",
+        f"{topic.capitalize()} : ce que les vendeurs ne vous disent pas",
+        f"J'aurais aimé savoir ça avant de choisir {topic}",
+        f"{topic.capitalize()} : 7 critères qui changent tout (le 4e est le plus oublié)",
+        f"Pourquoi tant de gens regrettent leur achat de {topic}",
+        f"{topic.capitalize()} : le guide honnête, sans langue de bois",
+        f"Stop : vérifiez ces points avant d'acheter {topic}",
+    ]
+    title = titres[int(hashlib.sha256((slug + "titre").encode()).hexdigest()[:4], 16) % len(titres)]
     lieu, priorites, idee = CONTEXT[site]
     variantes = [
         f"On tombe vite sur des dizaines de modèles, des avis contradictoires et des promesses impossibles à vérifier. Pourtant, pour {topic}, la décision devient beaucoup plus simple quand on part de l'usage réel {lieu}, plutôt que de la fiche marketing.",

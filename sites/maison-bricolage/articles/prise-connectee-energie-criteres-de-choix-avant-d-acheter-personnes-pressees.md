@@ -1,5 +1,5 @@
 ---
-title: Prise connectée énergie : critères de choix avant d'acheter pour personnes pressées
+title: Prise connectée énergie : le guide honnête, sans langue de bois
 slug: prise-connectee-energie-criteres-de-choix-avant-d-acheter-personnes-pressees
 description: Guide complet et concret sur prise connectée énergie : critères de choix, budget, erreurs à éviter, entretien et questions fréquentes pour personnes pressées.
 date: 2026-12-27
