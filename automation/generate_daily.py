@@ -72,14 +72,16 @@ CONTEXT = {
 
 def article(site: str, topic: str, angle: str, audience: str, today: date, slug: str) -> str:
     titres = [
-        f"{topic.capitalize()} : l'erreur que presque tout le monde fait avant d'acheter",
-        f"Ne choisissez pas {topic} avant d'avoir lu ceci",
-        f"{topic.capitalize()} : ce que les vendeurs ne vous disent pas",
-        f"J'aurais aimé savoir ça avant de choisir {topic}",
-        f"{topic.capitalize()} : 7 critères qui changent tout (le 4e est le plus oublié)",
-        f"Pourquoi tant de gens regrettent leur achat de {topic}",
-        f"{topic.capitalize()} : le guide honnête, sans langue de bois",
-        f"Stop : vérifiez ces points avant d'acheter {topic}",
+        f"Personne ne vous le dira, mais {topic} peut vous coûter bien plus cher que prévu",
+        f"Vous allez regretter d'avoir acheté {topic} sans lire ça",
+        f"Ce détail sur {topic} change absolument tout",
+        f"Arrêtez tout : ne touchez pas à {topic} avant de vérifier ce point",
+        f"Le piège caché derrière {topic} que 9 acheteurs sur 10 découvrent trop tard",
+        f"Incroyable mais vrai : la plupart des gens choisissent {topic} à l'envers",
+        f"Ce que j'ai découvert sur {topic} m'a fait tout revoir",
+        f"Vous pensez connaître {topic} ? Attendez de lire la suite",
+        f"L'erreur silencieuse qui ruine votre achat de {topic}",
+        f"Avant de dépenser un centime pour {topic}, lisez ceci jusqu'au bout",
     ]
     title = titres[int(hashlib.sha256((slug + "titre").encode()).hexdigest()[:4], 16) % len(titres)]
     lieu, priorites, idee = CONTEXT[site]
