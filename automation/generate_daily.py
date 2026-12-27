@@ -62,12 +62,27 @@ def choose(today: date) -> tuple[str, str, str, str]:
     audience = AUDIENCES[(cycle // (len(topics) * len(ANGLES)) + seed // 7) % len(AUDIENCES)]
     return site, topic, angle, audience
 
+CONTEXT = {
+    "coach": ("à l'entraînement", "la régularité, le confort pendant l'effort et la facilité à tenir la routine semaine après semaine", "une séance réussie ne dépend pas du matériel le plus cher, mais de celui qu'on utilise vraiment sans se blesser ni se dégoûter"),
+    "physique-chimie": ("à la maison ou en classe", "la précision des mesures, la sécurité et la capacité à expliquer ce qu'on observe", "un bon outil scientifique doit d'abord donner une mesure fiable et compréhensible, pas seulement impressionner"),
+    "maison-bricolage": ("à la maison", "la solidité, la simplicité d'entretien et le coût réel sur plusieurs années", "le moins cher à l'achat devient souvent le plus cher quand il faut le remplacer ou racheter des accessoires"),
+    "tech-ia": ("au quotidien, au travail ou pour les cours", "la fiabilité, la compatibilité avec ce que vous avez déjà et le temps réellement gagné", "un outil tech n'est utile que s'il simplifie une tâche précise sans créer trois nouveaux problèmes"),
+    "animaux": ("à la maison avec votre animal", "le confort de l'animal, la sécurité et la facilité de nettoyage", "le meilleur accessoire est celui que l'animal accepte vraiment et que vous pouvez entretenir sans y passer vos soirées"),
+}
+
 def article(site: str, topic: str, angle: str, audience: str, today: date, slug: str) -> str:
     title = f"{topic.capitalize()} : {angle} pour {audience}"
+    lieu, priorites, idee = CONTEXT[site]
+    variantes = [
+        f"On tombe vite sur des dizaines de modèles, des avis contradictoires et des promesses impossibles à vérifier. Pourtant, pour {topic}, la décision devient beaucoup plus simple quand on part de l'usage réel {lieu}, plutôt que de la fiche marketing.",
+        f"Le piège classique avec {topic}, c'est d'acheter pour un usage imaginaire. On se projette dans le meilleur scénario, puis le produit finit dans un placard. Mieux vaut regarder comment il servira vraiment {lieu}, semaine après semaine.",
+        f"Entre l'entrée de gamme qui semble suffire et le modèle premium qui promet tout, {topic} pose toujours la même question : qu'est-ce qui change concrètement au quotidien ? C'est exactement ce qu'on va trier ici, sans prix inventé et sans faux test.",
+    ]
+    intro = variantes[int(hashlib.sha256(slug.encode()).hexdigest()[:4], 16) % len(variantes)]
     return f"""---
 title: {title}
 slug: {slug}
-description: Guide pratique sur {topic}, avec critères, limites et erreurs à éviter pour {audience}.
+description: Guide complet et concret sur {topic} : critères de choix, budget, erreurs à éviter, entretien et questions fréquentes pour {audience}.
 date: {today.isoformat()}
 status: pret
 source: quotidien
@@ -77,42 +92,115 @@ product_query: {topic}
 
 ## Réponse rapide
 
-Pour {topic}, le bon choix dépend de l'usage réel, du budget et des limites à accepter. Cet article se concentre sur {angle}, sans prix inventé, sans faux test et sans promesse marketing.
+{intro}
 
-## Critères à vérifier
+Si vous ne devez retenir qu'une chose : {idee}. Pour {audience}, les priorités sont {priorites}. Tout le reste, fonctions gadgets, design, accessoires vendus à part, ne vient qu'après. Ce guide passe en revue les critères qui comptent, les erreurs qui coûtent cher, la question du budget et l'entretien, pour que vous puissiez choisir en connaissance de cause, même sans être spécialiste.
 
-- **Usage principal** : fréquence, contexte et niveau de la personne qui utilise.
-- **Caractéristiques vérifiables** : dimensions, compatibilité, entretien et accessoires nécessaires.
-- **Coût total** : produit, consommables, remplacement et temps d'entretien.
-- **Limites** : cas où le produit ou la méthode ne convient pas.
+## D'abord, définir le besoin en une phrase
 
-## Méthode simple
+Avant de comparer quoi que ce soit, écrivez noir sur blanc à quoi servira {topic}. Pas une liste de dix usages possibles : le principal, celui qui représentera 80 % de l'utilisation. C'est ce besoin-là qui doit guider le choix, parce qu'un produit pensé pour tout faire finit souvent moyen partout.
 
-- Définir le besoin en une phrase.
-- Comparer seulement les critères qui changent l'usage.
-- Vérifier la disponibilité et le prix sur la page du vendeur au moment de l'achat.
-- Choisir l'option la plus simple qui couvre le besoin.
+Posez-vous trois questions simples. À quelle fréquence allez-vous l'utiliser : tous les jours, chaque semaine, ou trois fois par an ? Dans quelles conditions : {lieu}, en déplacement, en extérieur, avec des contraintes de place ou de bruit ? Et qu'est-ce qui vous ferait renoncer à l'utiliser : trop compliqué, trop long à installer, trop pénible à nettoyer ? Ces réponses valent plus que n'importe quel comparatif, parce qu'elles décrivent votre vie réelle, pas celle de la publicité.
 
-## Erreurs à éviter
+## Les critères qui changent vraiment l'usage
 
-- Acheter uniquement sur une promesse ou une note moyenne.
-- Oublier les accessoires et l'entretien.
-- Prendre le modèle le plus cher sans usage correspondant.
-- Ignorer les consignes de sécurité du fabricant ou des professionnels compétents.
+### La compatibilité et les dimensions
 
-## FAQ
+C'est le critère le moins glamour et le plus important. Vérifiez les dimensions exactes, le poids, la compatibilité avec votre installation, vos appareils ou votre espace. Un produit excellent sur le papier mais qui ne rentre pas, ne se branche pas ou ne s'adapte pas à votre situation ne servira à rien. Prenez les mesures avant, pas après la livraison.
 
-### Faut-il choisir le modèle le plus cher ?
+### La qualité des matériaux et la fabrication
 
-Non. Il n'est utile que si ses fonctions supplémentaires servent vraiment au quotidien.
+Sans tomber dans le premium systématique, regardez ce qui s'use : les parties mobiles, les fermetures, les câbles, les surfaces de contact. Les avis d'utilisateurs après plusieurs mois sont plus utiles ici que les notes données le jour de l'achat. Cherchez les retours qui parlent de casse, de jeu, de bruit ou de pièces introuvables.
 
-### Les prix sont-ils indiqués ici ?
+### La simplicité d'utilisation
 
-Non, car ils changent. Vérifier le prix et la disponibilité au moment de l'achat.
+Chaque étape supplémentaire entre l'envie et l'utilisation réduit la fréquence d'usage. Installation, réglages, application obligatoire, compte à créer : tout cela a un coût en temps et en patience. Si deux options se valent, prenez celle qui démarre le plus vite et demande le moins de manipulations.
+
+### L'entretien et les consommables
+
+C'est là que beaucoup de budgets dérapent. Filtres, pièces d'usure, produits spécifiques, batteries : renseignez-vous sur leur prix et leur disponibilité avant d'acheter. Un produit pas cher avec des consommables hors de prix ou introuvables dans deux ans est un mauvais plan. À l'inverse, un modèle un peu plus cher mais réparable et bien suivi peut coûter moins sur cinq ans.
+
+### La sécurité
+
+Pour {topic}, ne négligez pas les consignes du fabricant et les normes applicables. Vérifiez les protections prévues, les limites d'utilisation et ce qu'il ne faut surtout pas faire. En cas de doute sur un usage sensible, santé, électricité, animal, enfant, l'avis d'un professionnel compétent vaut mieux qu'un forum.
+
+## Tableau pour comparer sans se perdre
+
+| Critère | Question à se poser | Signal d'alerte |
+| --- | --- | --- |
+| Usage principal | Est-ce adapté à mon usage le plus fréquent ? | Fonctions pensées pour un autre usage |
+| Dimensions | Est-ce que ça rentre et s'installe chez moi ? | Mesures absentes ou approximatives |
+| Entretien | Combien de temps et d'argent chaque mois ? | Consommables chers ou introuvables |
+| Solidité | Que disent les avis après plusieurs mois ? | Casse répétée au même endroit |
+| Simplicité | Combien d'étapes avant de l'utiliser ? | Application ou compte obligatoire |
+| Garantie | Qui répare, en combien de temps ? | Aucune information claire |
+
+Remplissez ce tableau pour deux ou trois modèles maximum. Au-delà, on ne compare plus, on se noie. Et si un critère essentiel n'a pas de réponse claire sur la page du vendeur, c'est déjà une information.
+
+## Budget : raisonner en coût total
+
+Le prix affiché n'est qu'une partie de l'histoire. Ajoutez les accessoires indispensables, les consommables d'une année, l'éventuelle extension de garantie si elle a un sens, et le temps d'entretien. Vous obtenez le coût réel, celui qui permet de comparer honnêtement.
+
+En règle générale, trois zones se dessinent. L'entrée de gamme convient si l'usage est occasionnel et que vous acceptez des compromis sur la solidité ou le confort. Le milieu de gamme est souvent le meilleur équilibre pour un usage régulier : matériaux corrects, fonctions utiles, pièces disponibles. Le haut de gamme ne se justifie que si une fonction précise change votre quotidien ou si l'usage est intensif. Payer le double pour des options que vous n'ouvrirez jamais n'a aucun intérêt.
+
+Autre réflexe utile : attendre une vraie promotion plutôt qu'acheter dans l'urgence, sauf besoin immédiat. Les prix bougent beaucoup, et vérifier le prix le jour de l'achat reste indispensable, raison pour laquelle cet article n'affiche aucun tarif : il serait faux dès demain.
+
+## Les erreurs les plus fréquentes
+
+- **Acheter pour l'usage exceptionnel.** On dimensionne pour le cas rare, on subit l'encombrement et le prix tous les jours.
+- **Croire la note moyenne sans lire les avis.** Une moyenne élevée peut cacher un défaut récurrent signalé par tous les avis négatifs. Lisez les avis 2 et 3 étoiles : ce sont souvent les plus informatifs.
+- **Oublier les accessoires.** Le produit seul ne suffit presque jamais ; le budget réel inclut ce qu'il faut autour.
+- **Négliger le retour et la garantie.** Conditions de retour, délai, frais, réparabilité : vérifiez avant, pas quand le problème arrive.
+- **Choisir le plus compliqué en pensant bien faire.** Plus il y a de réglages, plus il y a de raisons de ne pas s'en servir.
+- **Ignorer la place et le rangement.** Un objet qu'on ne sait pas où ranger finit par gêner, puis par ne plus servir.
+
+## Entretien : ce qui fait durer
+
+La durée de vie dépend moins du prix que de l'entretien régulier. Nettoyez selon les recommandations du fabricant, sans produits agressifs non prévus. Surveillez les pièces d'usure et remplacez-les avant qu'elles n'abîment le reste. Rangez au sec, à l'abri des chocs, et gardez la notice et la facture : en cas de panne sous garantie, vous gagnerez un temps fou.
+
+Si un élément se dégrade, réparez tôt. Un petit défaut laissé traîner devient souvent une panne complète, et une réparation simple au début coûte bien moins qu'un remplacement. C'est aussi là que la disponibilité des pièces, vérifiée avant l'achat, fait toute la différence.
+
+## Quand il vaut mieux ne pas acheter
+
+Il y a des cas où la bonne décision est d'attendre. Si votre besoin n'est pas encore clair, si aucun modèle ne coche les critères essentiels, si le budget ne permet que l'entrée de gamme alors que l'usage sera intensif, ou si vous savez déjà que vous n'aurez pas le temps de l'entretenir. Attendre quelques semaines, tester chez un proche, louer ou emprunter quand c'est possible : ce sont souvent les meilleurs moyens d'éviter un achat regretté.
+
+## Questions fréquentes
+
+### Faut-il prendre le modèle le plus cher ?
+
+Non, pas par principe. Le haut de gamme vaut le coup quand une fonction précise vous sert vraiment, ou quand l'usage est intensif et que la solidité fera la différence sur des années. Sinon, le milieu de gamme bien choisi couvre l'immense majorité des besoins.
+
+### Les prix sont-ils indiqués dans cet article ?
+
+Non, volontairement. Les prix changent selon les vendeurs et les promotions, et un tarif affiché ici serait vite faux. Vérifiez le prix et la disponibilité sur la page du vendeur au moment de l'achat, en incluant les accessoires indispensables.
+
+### Combien de temps ça dure en général ?
+
+Cela dépend de l'usage, de l'entretien et de la qualité de fabrication. Plutôt que de croire une durée annoncée, regardez les avis après plusieurs mois, la garantie proposée et la disponibilité des pièces de rechange : ce sont les meilleurs indicateurs.
+
+### Et si ça ne convient pas après l'achat ?
+
+Vérifiez les conditions de retour avant de commander : délai, état exigé, frais éventuels. Gardez l'emballage quelques jours et testez dans vos conditions réelles dès la réception, pas trois semaines plus tard.
+
+### Par où commencer si on n'y connaît rien ?
+
+Par le besoin en une phrase, puis le tableau de critères plus haut, appliqué à deux ou trois modèles. Si un point reste flou, cherchez un avis d'utilisateur qui décrit un usage proche du vôtre plutôt qu'un test de laboratoire.
+
+## Checklist avant de commander
+
+- Besoin principal écrit en une phrase
+- Dimensions et compatibilité vérifiées avec des mesures réelles
+- Accessoires indispensables listés et chiffrés
+- Consommables et pièces de rechange disponibles, prix connus
+- Avis négatifs lus, défaut récurrent écarté
+- Conditions de retour et garantie vérifiées
+- Place de rangement prévue
+- Prix vérifié le jour même, sans urgence artificielle
 
 ## Conclusion
 
-Commencer par le besoin, vérifier les critères, puis choisir sans se laisser guider uniquement par le marketing. Si aucune option ne couvre le besoin proprement, mieux vaut attendre que d'acheter au hasard.
+Pour {topic}, le bon achat n'est ni le moins cher ni le plus impressionnant : c'est celui qui correspond à votre usage réel {lieu}, que vous pouvez entretenir sans contrainte, et dont le coût total reste raisonnable sur la durée. Prenez le temps de remplir le tableau, lisez les avis qui comptent, et si aucun modèle ne vous convainc vraiment, attendez. Un achat repoussé coûte toujours moins cher qu'un achat regretté.
+
 """
 
 def main() -> None:

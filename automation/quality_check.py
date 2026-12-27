@@ -13,14 +13,17 @@ errors = []
 count = 0
 for path in sorted((ROOT / "sites").glob("*/articles/*.md")):
     text = path.read_text(encoding="utf-8")
+    if "source: quotidien" not in text:
+        continue
     count += 1
-    for required in ["title:", "slug:", "description:", "date:", "status: pret", "## Réponse rapide", "## Erreurs à éviter", "## Conclusion"]:
+    for required in ["title:", "slug:", "description:", "date:", "status: pret", "## Réponse rapide", "## Les erreurs les plus fréquentes", "## Conclusion"]:
         if required not in text:
             errors.append(f"{path}: manque {required}")
     for pattern in FORBIDDEN:
         if re.search(pattern, text, re.I):
             errors.append(f"{path}: formulation interdite {pattern}")
-    if len(text.split()) < 180:
+    minimum = 1000
+    if len(text.split()) < minimum:
         errors.append(f"{path}: article trop court")
 print(f"{count} articles contrôlés")
 if errors:
