@@ -109,7 +109,12 @@ footer{color:var(--muted);font-size:.92rem}footer a{color:var(--muted)}
 """
 
 
-def page(site: dict, title: str, description: str, body: str) -> str:
+def page(site: dict, title: str, description: str, body: str, path: str = "/", article: dict | None = None) -> str:
+    canonical = site["base_url"] + path
+    structured = ""
+    if article:
+        data = {"@context":"https://schema.org","@type":"Article","headline":article.get("title",""),"description":description,"datePublished":article.get("date",""),"dateModified":article.get("date",""),"mainEntityOfPage":canonical,"author":{"@type":"Organization","name":site["name"]},"publisher":{"@type":"Organization","name":site["name"],"url":site["base_url"]}}
+        structured = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -117,12 +122,19 @@ def page(site: dict, title: str, description: str, body: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} | {html.escape(site['name'])}</title>
 <meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="{"article" if article else "website"}">
+<meta property="og:title" content="{html.escape(title)} | {html.escape(site['name'])}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:url" content="{canonical}">
+<meta name="twitter:card" content="summary">
+{structured}
 <meta name="google-adsense-account" content="ca-pub-9466926680829573">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9466926680829573" crossorigin="anonymous"></script>
 <style>{CSS.replace('ACCENT', site['accent'])}</style>
 </head>
 <body>
-<header><nav><a class="brand" href="/">{html.escape(site['name'])}</a><span><a href="/">Articles</a><a href="/a-propos/">À propos</a><a href="/transparence/">Transparence</a></span></nav></header>
+<header><nav><a class="brand" href="/">{html.escape(site['name'])}</a><span><a href="/articles/">Articles</a><a href="/a-propos/">À propos</a><a href="/transparence/">Transparence</a></span></nav></header>
 <main>{body}</main>
 <footer><p>{html.escape(site['disclosure'])}</p><p><a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="/contact/">Contact</a></p></footer>
 </body>
@@ -170,34 +182,41 @@ def build_site(site_dir: Path, preview: bool) -> dict:
                 query = urllib.parse.quote_plus(a["product_query"])
                 url = f"https://www.amazon.fr/s?k={query}&tag={urllib.parse.quote(tag)}"
                 affiliate_box = f'<div class="card"><h2>Voir les options</h2><p><a href="{url}" rel="nofollow sponsored noopener">Comparer les produits liés à ce guide</a></p><p class="muted">Lien affilié : le site peut recevoir une commission, sans coût supplémentaire pour vous.</p></div>'
+        related = [x for x in articles if x["slug"] != a["slug"]][:3]
+        related_html = ""
+        if related:
+            related_html = '<section class="card"><h2>À lire aussi sur ' + html.escape(site["name"]) + '</h2><ul>' + "".join(f'<li><a href="/{html.escape(x["slug"])}/">{html.escape(x["title"])}</a></li>' for x in related) + '</ul></section>'
         body = (
             f'<p class="disclosure">{html.escape(site["disclosure"])}</p>'
             f'<h1>{html.escape(a["title"])}</h1><p class="muted">{html.escape(a.get("description", ""))}</p>'
-            + markdown_to_html(a["body"]) + affiliate_box
+            + markdown_to_html(a["body"]) + affiliate_box + related_html
         )
-        write_page(out, f'{a["slug"]}/index.html', page(site, a["title"], a.get("description", ""), body))
+        write_page(out, f'{a["slug"]}/index.html', page(site, a["title"], a.get("description", ""), body, f'/{a["slug"]}/', a))
 
     home = (
         f'<section class="hero"><p class="muted">{html.escape(site["audience"])}</p>'
         f'<h1>{html.escape(site["name"])}</h1><p>{html.escape(site["tagline"])}</p></section>'
         + ("".join(cards) if cards else '<div class="card">Premiers articles en préparation.</div>')
     )
-    write_page(out, "index.html", page(site, "Accueil", site["tagline"], home))
+    write_page(out, "index.html", page(site, "Accueil", site["tagline"], home, "/"))
+    index_body = "<h1>Tous les articles</h1>" + ("".join(cards) if cards else '<div class="card">Premiers articles en préparation.</div>')
+    write_page(out, "articles/index.html", page(site, "Articles", site["tagline"], index_body, "/articles/"))
     (out / "ads.txt").write_text("google.com, pub-9466926680829573, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
 
     static_pages = {
-        "a-propos": ("À propos", f"{site['name']} aide {site['audience'].lower()} à choisir avec des critères concrets, des limites explicites et des comparatifs vérifiés à la date de publication."),
-        "transparence": ("Transparence affiliation", site["disclosure"] + " Les recommandations doivent rester utiles même sans lien affilié. Aucun produit n'est présenté comme testé s'il ne l'a pas été."),
-        "mentions-legales": ("Mentions légales", "Page à compléter avant mise en public définitive : éditeur, contact, hébergeur et informations requises selon la structure choisie."),
-        "confidentialite": ("Confidentialité", "Ce site statique ne collecte pas de données personnelles par formulaire. Les services tiers éventuels, affiliation, publicité ou mesure d'audience, seront listés ici avant activation."),
-        "contact": ("Contact", "Adresse de contact à ajouter avant mise en public définitive."),
+        "a-propos": ("À propos", f"{site['name']} aide {site['audience'].lower()} à choisir avec des critères concrets, des limites explicites et des guides pratiques. {site['tagline']} Les articles expliquent les critères, les erreurs fréquentes, l'entretien et le coût total, sans prix affichés car ils changent vite, et sans présenter comme testé un produit qui ne l'a pas été."),
+        "transparence": ("Transparence affiliation", site["disclosure"] + " Cette mention est affichée en haut de chaque article et en bas de chaque page. Les recommandations doivent rester utiles même sans lien affilié. Aucun produit n'est présenté comme testé s'il ne l'a pas été, et aucun prix n'est affiché dans les guides."),
+        "mentions-legales": ("Mentions légales", "Éditeur : à compléter avant mise en public définitive (nom, statut, adresse de contact). Hébergeur : Cloudflare Pages. Directeur de la publication : à compléter. Les contenus sont des guides d'information générale et ne remplacent pas l'avis d'un professionnel compétent pour les sujets de santé, de sécurité ou réglementés."),
+        "confidentialite": ("Confidentialité", "Ce site statique ne propose pas de formulaire et ne collecte pas directement de données personnelles. Des services tiers peuvent déposer des cookies ou traiter des données techniques : Google AdSense pour la publicité, et les sites marchands affiliés lorsque vous cliquez sur un lien affilié. Vous pouvez gérer les cookies dans les réglages de votre navigateur et consulter les politiques de confidentialité de ces services."),
+        "contact": ("Contact", "Adresse de contact à compléter avant mise en public définitive. Pour une correction sur un article, indiquez le titre de l'article et le passage concerné."),
     }
     for slug, (title, text) in static_pages.items():
-        write_page(out, f"{slug}/index.html", page(site, title, text, f"<h1>{title}</h1><p>{html.escape(text)}</p>"))
+        write_page(out, f"{slug}/index.html", page(site, title, text[:155], f"<h1>{title}</h1><p>{html.escape(text)}</p>", f"/{slug}/"))
 
-    urls = ["/"] + [f'/{a["slug"]}/' for a in articles] + [f"/{s}/" for s in static_pages]
+    urls = ["/", "/articles/"] + [f'/{a["slug"]}/' for a in articles] + [f"/{s}/" for s in static_pages]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap += "".join(f"<url><loc>{site['base_url']}{u}</loc></url>\n" for u in urls) + "</urlset>\n"
+    dates = {f'/{a["slug"]}/': a.get("date","") for a in articles}
+    sitemap += "".join(f"<url><loc>{site['base_url']}{u}</loc>" + (f"<lastmod>{dates[u]}</lastmod>" if dates.get(u) else "") + "</url>\n" for u in urls) + "</urlset>\n"
     (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['base_url']}/sitemap.xml\n", encoding="utf-8")
     return {"site": site["slug"], "articles": len(articles), "output": str(out)}
