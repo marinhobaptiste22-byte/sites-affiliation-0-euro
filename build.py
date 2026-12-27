@@ -117,6 +117,8 @@ def page(site: dict, title: str, description: str, body: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} | {html.escape(site['name'])}</title>
 <meta name="description" content="{html.escape(description)}">
+<meta name="google-adsense-account" content="ca-pub-9466926680829573">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9466926680829573" crossorigin="anonymous"></script>
 <style>{CSS.replace('ACCENT', site['accent'])}</style>
 </head>
 <body>
@@ -181,6 +183,7 @@ def build_site(site_dir: Path, preview: bool) -> dict:
         + ("".join(cards) if cards else '<div class="card">Premiers articles en préparation.</div>')
     )
     write_page(out, "index.html", page(site, "Accueil", site["tagline"], home))
+    (out / "ads.txt").write_text("google.com, pub-9466926680829573, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
 
     static_pages = {
         "a-propos": ("À propos", f"{site['name']} aide {site['audience'].lower()} à choisir avec des critères concrets, des limites explicites et des comparatifs vérifiés à la date de publication."),
