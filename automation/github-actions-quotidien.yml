@@ -1,5 +1,11 @@
-# 1 article généré chaque jour, en rotation sur les 5 sites, jusqu'à création de automation/STOP.
+# 1 article publié chaque jour depuis le stock 2027 (stock-2027/), en rotation
+# sur les 5 sites, jusqu'à création de automation/STOP.
+# Repli sur generate_daily.py uniquement si le stock n'a aucun article dû
+# (code de sortie 3 de publish_from_stock.py, ex. stock épuisé après 2027).
 # Cloudflare Pages est connecté au dépôt : chaque push déploie automatiquement les 5 sites.
+# PRÉREQUIS : stock-2027/ et automation/ doivent être committés dans le dépôt
+# (voir stock-2027/README.md). Rien n'est publié d'avance : publish_from_stock.py
+# ne copie que l'article daté du jour et build.py filtre aussi par date.
 name: Article quotidien sites affiliation
 
 on:
@@ -22,8 +28,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Générer l'article du jour
-        run: python3 automation/generate_daily.py
+      - name: Publier l'article du jour depuis le stock 2027
+        run: |
+          set +e
+          python3 automation/publish_from_stock.py
+          code=$?
+          set -e
+          if [ $code -eq 3 ]; then
+            echo "Aucun article du stock dû : repli sur le générateur quotidien"
+            python3 automation/generate_daily.py
+          elif [ $code -ne 0 ]; then
+            echo "publish_from_stock.py a échoué (code $code), aucun repli"
+            exit $code
+          fi
       - name: Contrôle qualité automatique
         run: python3 automation/quality_check.py
       - name: Enregistrer l'article dans le dépôt
