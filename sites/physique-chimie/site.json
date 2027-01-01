@@ -1,1 +1,9 @@
-{"accent":"#7c3aed","audience":"Curieux, élèves, étudiants et amateurs de sciences","base_url":"https://physique-chimie-claire.pages.dev","disclosure":"Certains liens de ce site sont des liens affiliés. Si vous achetez via ces liens, le site peut recevoir une commission, sans coût supplémentaire pour vous.","name":"Physique Chimie Claire","slug":"physique-chimie","tagline":"Comprendre la matière, l'énergie et la radioactivité avec des explications simples et prudentes."}
+{
+  "accent": "#7c3aed",
+  "audience": "Curieux, élèves, étudiants et amateurs de sciences",
+  "base_url": "https://physique-chimie-claire.pages.dev",
+  "disclosure": "Ce site peut contenir des liens affiliés. Si vous achetez via ces liens, le site peut recevoir une commission, sans coût supplémentaire pour vous. Les guides restent utiles même sans lien affilié.",
+  "name": "Physique Chimie Claire",
+  "slug": "physique-chimie",
+  "tagline": "Comprendre la matière, l'énergie et la radioactivité avec des explications simples et prudentes."
+}

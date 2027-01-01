@@ -1,1 +1,9 @@
-{"accent":"#0369a1","audience":"Particuliers, étudiants et indépendants qui veulent gagner du temps","base_url":"https://tech-ia-utile.pages.dev","disclosure":"Certains liens de ce site sont des liens affiliés. Si vous achetez via ces liens, le site peut recevoir une commission, sans coût supplémentaire pour vous.","name":"Tech IA Utile","slug":"tech-ia","tagline":"Outils IA et tech du quotidien : ce qui sert vraiment, ce qui est gadget."}
+{
+  "accent": "#0369a1",
+  "audience": "Particuliers, étudiants et indépendants qui veulent gagner du temps",
+  "base_url": "https://tech-ia-utile.pages.dev",
+  "disclosure": "Ce site peut contenir des liens affiliés. Si vous achetez via ces liens, le site peut recevoir une commission, sans coût supplémentaire pour vous. Les guides restent utiles même sans lien affilié.",
+  "name": "Tech IA Utile",
+  "slug": "tech-ia",
+  "tagline": "Outils IA et tech du quotidien : ce qui sert vraiment, ce qui est gadget."
+}

@@ -3,6 +3,10 @@
 
 Le projet avance seul jusqu'à création du fichier automation/STOP.
 Aucun prix, aucun faux test, aucun lien affilié inventé.
+Idempotent : si un article quotidien daté du jour existe déjà (réessai du
+workflow, retard GitHub, article déposé à la main), aucun nouvel article
+n'est créé. Sans cela, un second passage créait un doublon en slug "-2"
+(constaté le 2026-12-27 sur la prise connectée).
 """
 from __future__ import annotations
 
@@ -10,8 +14,9 @@ import argparse
 import hashlib
 import re
 import unicodedata
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 STOP_FILE = ROOT / "automation" / "STOP"
@@ -50,6 +55,14 @@ def existing_slugs() -> set[str]:
             if line.startswith("slug:"):
                 slugs.add(line.split(":", 1)[1].strip())
     return slugs
+
+def daily_article_for(today: date) -> Path | None:
+    """Article quotidien déjà présent pour cette date, s'il existe."""
+    for path in (ROOT / "sites").glob("*/articles/*.md"):
+        text = path.read_text(encoding="utf-8")
+        if "source: quotidien" in text and f"date: {today.isoformat()}" in text:
+            return path
+    return None
 
 def choose(today: date) -> tuple[str, str, str, str]:
     site = SITES[today.toordinal() % len(SITES)]
@@ -217,13 +230,19 @@ Pour {topic}, le bon achat n'est ni le moins cher ni le plus impressionnant : c'
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--date", default=date.today().isoformat())
+    # Date Europe/Paris, comme build.py : un run GitHub très retardé reste
+    # rattaché au jour parisien, pas au jour UTC du runner.
+    parser.add_argument("--date", default=datetime.now(ZoneInfo("Europe/Paris")).date().isoformat())
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if STOP_FILE.exists():
         print("STOP présent : aucun article généré")
         return
     today = date.fromisoformat(args.date)
+    existing = daily_article_for(today)
+    if existing is not None:
+        print(f"{today.isoformat()} · article du jour déjà présent : {existing.relative_to(ROOT)} · aucun nouvel article")
+        return
     site, topic, angle, audience = choose(today)
     base_slug = slugify(f"{topic}-{angle}-{audience}")
     slug = base_slug

@@ -1,1 +1,9 @@
-{"accent":"#b45309","audience":"Particuliers qui bricolent, réparent et veulent réduire leurs dépenses","base_url":"https://maison-autonome.pages.dev","disclosure":"Certains liens de ce site sont des liens affiliés. Si vous achetez via ces liens, le site peut recevoir une commission, sans coût supplémentaire pour vous.","name":"Maison Autonome","slug":"maison-bricolage","tagline":"Outils, énergie et bricolage pour entretenir sa maison et gagner en autonomie."}
+{
+  "accent": "#b45309",
+  "audience": "Particuliers qui bricolent, réparent et veulent réduire leurs dépenses",
+  "base_url": "https://maison-autonome.pages.dev",
+  "disclosure": "Ce site peut contenir des liens affiliés. Si vous achetez via ces liens, le site peut recevoir une commission, sans coût supplémentaire pour vous. Les guides restent utiles même sans lien affilié.",
+  "name": "Maison Autonome",
+  "slug": "maison-bricolage",
+  "tagline": "Outils, énergie et bricolage pour entretenir sa maison et gagner en autonomie."
+}
